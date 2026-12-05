@@ -1,72 +1,47 @@
 # Coursework evidence
 
-Use these headings to organise your own results and explanations. Replace
-bracketed prompts and remove unused prompts. Supplied headings are permitted
-reuse; the evidence and explanation must be your own. Refer to short saved
-logs rather than pasting entire CI logs.
-
-Staff will not open your private GitHub repository. Save PR pages and CI
-runs as PDFs or screenshots, with short log excerpts, in `evidence/` and
-give their paths below alongside the URLs.
-
-Complete and commit this file with your other documentation before the final
-release checks. Record the final release hash, CI run and fresh-checkout outcome
-in the separately submitted `SUBMISSION.txt`, outside the repository, and
-submit the final CI run as a separate PDF or screenshot.
-
 ## 1. Starting point and Git review
 
 28eca727310f91404e749d4e356c41365f172c3e
-- Reused lab files, tests and examples: [identify and acknowledge]
-- Feature branch and PR: [name, URL and saved PR file in evidence/]
-- Self-review: [what you checked in the diff and the outcome]
+- Reused lab files, tests and examples: `calculator.py`, `test_calculator.py`, `batch_calculator.py`, `batch_runner.py`, `data/normal.csv`, and `data/mixed.csv` from the lab/starter pack (`CircleArea` baseline fixed before starting coursework).
+- Feature branch and PR: `coursework` branch; PR URL `[paste PR URL]` and saved file in `evidence/[your saved PR pdf/png filename]`.
+- Self-review: Checked the branch diff across commits on `coursework` to confirm `calculator.py` imports cleanly without running an interactive prompt, no temporary/debug edits remain in source files, and expected outputs (`results.csv`, `mixed-results.csv`, and `evidence/` logs) are present.
 
 ## 2. Test failure, diagnosis and fix
 
-Plan this before fixing the chosen missing requirement or defect. An initially
-missing feature is acceptable; retain the test in the final suite.
-
-- Requirement and retained test: [R number, test file/function]
-- Expected result and actual failure: [your explanation]
-- Before/fix commits: [hashes]
-- Failing/passing local runs: [commands, outcomes and saved log paths]
-- Failing/passing CI runs: [URLs, matching commit hashes and saved files in evidence/]
-- CI diagnosis: [event, runner, job, failed step and useful log message]
-- Cause and implementation fix: [explain what changed and why]
+- Requirement and retained test: Batch calculation contract (`R1`–`R3`), retained in `test_batch_calculator.py` (`test_process_calculation_valid_operations` and prior `test_process_calculation_add`).
+- Expected result and actual failure: `process_calculation("add", "4", "6")` was expected to return `("OK", 10.0, "")` (or `10`), but initially raised `NotImplementedError: Complete process_calculation for the coursework` because the function body was unimplemented.
+- Before/fix commits: Before commit `e538b3e`; fix commit `ead588c` (with expanded test/batch capture commit `fee3b57`).
+- Failing/passing local runs: Failing run via `python3 -m pytest -v > evidence/local-before.txt 2>&1` (1 failed, 7 passed, saved in `evidence/local-before.txt`); passing runs via `python3 -m pytest -v > evidence/local-after.txt 2>&1` (8 passed initially, then 13 passed after expanding tests, saved in `evidence/local-after.txt`).
+- Failing/passing CI runs: Failing run #20 on `e538b3e` (`https://github.com/jesusc08/calculator/actions/runs/47534198248`, saved in `evidence/ci-before.txt` and `evidence/ci-before.pdf` / `evidence/ci-before.png`); passing run #21 on `ead588c` (`[paste full run #21 URL]`, saved in `evidence/ci-after.txt` and `evidence/ci-after.pdf` / `evidence/ci-after.png`).
+- CI diagnosis: Triggered by `push` on `coursework` running on `ubuntu-latest` in job `tests`; failed during the `pytest` step with exit code 1 and `NotImplementedError: Complete process_calculation for the coursework` in `batch_calculator.py`.
+- Cause and implementation fix: Implemented `process_calculation(operation, a_text, b_text)` in `batch_calculator.py` to strip whitespace, validate operations (`add`, `subtract`, `multiply`, `divide` case-sensitively) and numeric inputs, enforce error priority (`UNKNOWN_OPERATION`, then `INVALID_NUMBER`, then `DIVISION_BY_ZERO`), and call the lab functions from `calculator.py`.
 
 ## 3. Repeatable checks and local hook
 
-- Common check script: [path and invocation used locally and in CI]
-- Prerequisites and hook installation: [commands or README reference]
-- Blocked commit attempt: [short transcript, base commit and working-tree state]
-- Permitted commit after the fix: [short transcript and resulting hash]
-- Hook limitations and independent CI checks: [your explanation]
-
-The hook may use the same failure case as section 2 or another case. A blocked
-commit attempt has no new commit hash; identify its base commit and changes.
+- Common check script: `./scripts/check.sh`, invoked locally (`./scripts/check.sh`) and in `.github/workflows/ci.yml` (`run: ./scripts/check.sh`).
+- Prerequisites and hook installation: Make `scripts/check.sh` and `hooks/pre-commit` executable (`chmod +x`), copy `hooks/pre-commit` to `.git/hooks/pre-commit` (`chmod +x .git/hooks/pre-commit`), and ensure `pytest` is available in the Python environment (see `README.txt`).
+- Blocked commit attempt: Base commit in `evidence/hook-base-commit.txt`; attempting `git commit -m "Test blocked commit"` with `test_batch_calculator.py` staged triggered `hooks/pre-commit` -> `./scripts/check.sh`, which exited with an error and aborted the commit without creating a new commit hash (recorded in `evidence/hook-blocked.txt`). Note: in the initial hook test, `PATH` in the hook environment resolved `/usr/bin/python3` (`No module named pytest`), so `scripts/check.sh` was updated to prefer `/opt/python-venv/sccm-4910/bin/python3` when present and fall back to `python3` on `PATH`.
+- Permitted commit after the fix: After restoring passing tests and updating `scripts/check.sh`, `git commit` passed `./scripts/check.sh` and produced commit hash `[paste hash from evidence/hook-commit.txt]` (saved in `evidence/hook-commit.txt`).
+- Hook limitations and independent CI checks: Local git hooks only run on the developer machine where `.git/hooks/pre-commit` is installed and can be bypassed with `git commit --no-verify` or environment differences, so `.github/workflows/ci.yml` independently runs `./scripts/check.sh` on `push` and `pull_request` events in a clean runner environment.
 
 ## 4. Native and container batch runs
 
-- Native normal/mixed runs: [commands and saved output/diagnostic paths]
-- Container build/run commands and image tag: [README reference or commands]
-- Input/output transfer: [how files enter and leave the container]
-- Mixed-run interpretation: [summary, one error and later successful records]
-- Python version and Docker environment: [what you used]
+- Native normal/mixed runs: `python3 batch_runner.py data/normal.csv results.csv` (`results.csv`) and `python3 batch_runner.py data/mixed.csv mixed-results.csv` (`mixed-results.csv`), plus `python3 batch_runner.py data/mixed.csv mixed-results.csv > evidence/summary.txt 2> evidence/errors.txt` (`evidence/summary.txt` and `evidence/errors.txt`).
+- Container build/run commands and image tag: `[add Dockerfile/image tag and docker build / docker run commands once built, or reference README.txt]`.
+- Input/output transfer: `[explain how CSV inputs enter the container and output CSVs/logs are written or mounted out]`.
+- Mixed-run interpretation: On `data/mixed.csv` (8 records), 4 succeeded and 4 failed with `DIVISION_BY_ZERO` (Record 2), `UNKNOWN_OPERATION` (Record 4), and `INVALID_NUMBER` (Records 5 and 8), while valid records still completed and produced output rows.
+- Python version and Docker environment: Python 3.12.3 in `/opt/python-venv/sccm-4910/bin/python3` on Linux VDI (`sccm-4910`), Python 3.11 in GitHub Actions (`ubuntu-latest`); Docker `[add Docker version/host details]`.
 
 ## 5. Container checks in CI during development
 
-- Checked-out source commit and CI run: [hash, URL and saved file in evidence/]
-- Test gate, image build and smoke-test outcomes: [steps and results]
-- Smoke fixture and expected-output check: [paths and what is asserted]
-- Failure handling: [why failed tests stop the build and wrong output fails CI]
+- Checked-out source commit and CI run: `[add commit hash, CI run URL, and saved evidence file once Docker CI step is added and run]`.
+- Test gate, image build and smoke-test outcomes: `[record test gate, docker build, and container CSV smoke-test results]`.
+- Smoke fixture and expected-output check: `[list fixture path(s) and what the smoke check asserts]`.
+- Failure handling: `[explain why a failing test gate prevents image build/smoke pass and how unexpected output or non-zero exit fails the CI job]`.
 
 ## 6. Reproduction notes
 
-- Checkout tested during development: [commit]
-- Documented setup and commands tried: [README reference]
-- Outcome and any limitations: [your results]
-
-The final fresh checkout must test the declared release commit. Record its
-outcome in `SUBMISSION.txt` after the documentation is committed, CI passes
-and the final commit is tagged. Do not create another commit just to insert
-that commit's own hash or CI-run URL into this file.
+- Checkout tested during development: `[add commit hash tested in a fresh clone/checkout]`.
+- Documented setup and commands tried: `[reference README.txt and list commands run]`.
+- Outcome and any limitations: `[record whether setup and checks succeeded cleanly and note any environment caveats]`.
