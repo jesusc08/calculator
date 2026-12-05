@@ -1,0 +1,19 @@
+URL: https://github.com/jesusc08/calculator/actions/runs/47536799662
+Commit: ead588c
+Branch: coursework
+Triggering Event: push
+Status: Success
+Job: tests
+Passed Step: Run tests (python3 -m pytest -v)
+
+Log Excerpt:
+test_batch_calculator.py::test_process_calculation_add PASSED [ 12%]
+test_calculator.py::test_add PASSED                        [ 25%]
+test_calculator.py::test_divide PASSED                     [ 37%]
+test_calculator.py::test_subtract PASSED                   [ 50%]
+test_calculator.py::test_multiply PASSED                   [ 62%]
+test_calculator.py::test_divide_uneven PASSED            [ 75%]
+test_calculator.py::test_circleArea PASSED                 [ 87%]
+CalculatorMaster/tests/null_test.py::test_initial PASSED   [100%]
+=========================== 8 passed in 0.15s ============================
+Process completed with exit code 0.
