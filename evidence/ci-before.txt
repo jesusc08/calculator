@@ -1,0 +1,18 @@
+URL: https://github.com/jesusc08/calculator/actions/runs/47534198248
+Commit: e538b3e
+
+Triggering Event: push
+Job: tests
+Failed Step: Run tests (python3 -m pytest -v)
+
+Log Excerpt:
+_______________________ test_process_calculation_add _______________________
+
+    def test_process_calculation_add():
+>       assert process_calculation("add", "4", "6") == ("OK", 10, "")
+E       NotImplementedError: Complete process_calculation for the coursework
+
+batch_calculator.py:21: NotImplementedError
+=========================== short test summary info ============================
+FAILED test_batch_calculator.py::test_process_calculation_add - NotImplementedError: Complete process_calculation for the coursework
+Process completed with exit code 1.
